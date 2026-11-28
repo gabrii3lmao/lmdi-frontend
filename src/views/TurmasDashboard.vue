@@ -3,6 +3,7 @@ import { ref, computed } from "vue";
 import { turmaService } from "@/services/turmas";
 import TurmaCard from "@/components/Classes/TurmaCard.vue";
 import TurmaModal from "@/components/Classes/TurmaModal.vue";
+import SuapImportModal from "@/components/Suap/SuapImportModal.vue";
 import Pagination from "@/components/common/Pagination.vue";
 import { useToast } from "primevue/usetoast";
 import { useConfirm } from "primevue/useconfirm";
@@ -39,8 +40,19 @@ function changePage(p: number) {
 }
 
 const isModalOpen = ref(false);
+const isSuapModalOpen = ref(false);
 const enviando = ref(false);
 const turmaSendoEditada = ref<any>(null);
+
+function handleSuapImported() {
+  queryClient.invalidateQueries({ queryKey: ["turmas"] });
+  toast.add({
+    severity: "success",
+    summary: "SUAP",
+    detail: "Turmas importadas com sucesso!",
+    life: 3000,
+  });
+}
 
 function abrirModalCriacao() {
   turmaSendoEditada.value = null;
@@ -156,15 +168,25 @@ function handleExcluir(id: string) {
               Gerencie suas classes e acompanhe os gabaritos processados.
             </p>
           </div>
-          <button
-            @click="abrirModalCriacao"
-            class="group relative inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white transition-all bg-indigo-600 dark:bg-indigo-500 rounded-xl hover:bg-indigo-700 dark:hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 shadow-lg shadow-indigo-500/20 active:scale-95"
-          >
-            <i
-              class="pi pi-plus text-xs transition-transform group-hover:rotate-90"
-            ></i>
-            Nova Turma
-          </button>
+          <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <button
+              @click="isSuapModalOpen = true"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 bg-white dark:bg-lousa-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors"
+            >
+              <i class="pi pi-cloud-download text-xs"></i>
+              Importar do SUAP
+            </button>
+
+            <button
+              @click="abrirModalCriacao"
+              class="group relative inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white transition-all bg-indigo-600 dark:bg-indigo-500 rounded-xl hover:bg-indigo-700 dark:hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 shadow-lg shadow-indigo-500/20 active:scale-95"
+            >
+              <i
+                class="pi pi-plus text-xs transition-transform group-hover:rotate-90"
+              ></i>
+              Nova Turma
+            </button>
+          </div>
         </header>
 
         <div
@@ -232,6 +254,12 @@ function handleExcluir(id: string) {
       :turma-inicial="turmaSendoEditada"
       @close="fecharModal"
       @confirm="handleSalvar"
+    />
+
+    <SuapImportModal
+      :is-open="isSuapModalOpen"
+      @close="isSuapModalOpen = false"
+      @imported="handleSuapImported"
     />
 
     <ConfirmDialog></ConfirmDialog>

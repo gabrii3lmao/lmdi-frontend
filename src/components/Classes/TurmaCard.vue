@@ -4,6 +4,9 @@ import { computed } from "vue";
 interface Turma {
   _id: string;
   name: string;
+  source?: "manual" | "suap";
+  suapAnoLetivo?: number;
+  suapPeriodoLetivo?: number;
 }
 
 const props = defineProps<{ turma: Turma }>();
@@ -72,6 +75,17 @@ const shortCode = computed(() => props.turma._id.slice(-5).toUpperCase());
       >
         {{ props.turma.name }}
       </h3>
+
+      <span
+        v-if="props.turma.source === 'suap'"
+        class="mt-2 inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-900/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400"
+      >
+        <i class="pi pi-cloud text-[9px]"></i>
+        SUAP
+        <template v-if="props.turma.suapAnoLetivo && props.turma.suapPeriodoLetivo">
+          {{ props.turma.suapAnoLetivo }}.{{ props.turma.suapPeriodoLetivo }}
+        </template>
+      </span>
 
       <p
         class="text-[11px] text-school-400 dark:text-lousa-500 mt-1 font-mono uppercase tracking-wider"
